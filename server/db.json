@@ -1,0 +1,56 @@
+{
+    "users" : [
+        {
+        "id" : 1,
+        "first_name" : "Phùng Văn",
+        "last_name":  "Vượng",
+        "gender": 0,
+        "date_of_birth": "01/06/2006",
+        "address": "Hà Đông, Hà Nội",
+        "avatar": "",
+        "email": "abc@gmail.com",
+        "password": "123456",
+        "phone_number": "0123456789",
+        "created_at": "02/10/2025"
+        }
+    ],
+    "subjects": [
+        {
+            "id": 1,
+            "jubject_name": "HTML,CSS",
+            "created_at":"02/10/2025"
+        },
+        {
+            "id": 2,
+            "jubject_name": "HTML,CSS",
+            "created_at":"03/10/2025"
+        }          
+    ],
+    "lessons": [
+        {
+            "id": 1,
+            "jubject_id": 1,
+            "lesson_name": "Bài 1",
+            "time": 60,
+            "status": "complete",
+            "created_at":"02/10/2025"
+        },
+        {
+            "id": 2,
+            "jubject_id": 2,
+            "lesson_name": "Bài 2",
+            "time": 60,
+            "status": "complete",
+            "created_at":"03/10/2025"
+        },
+        {
+            "id": 3,
+            "jubject_id": 3,
+            "lesson_name": "Bài 2",
+            "time": 60,
+            "status": "complete",
+            "created_at":"04/10/2025"
+        }     
+    ]
+    
+}
