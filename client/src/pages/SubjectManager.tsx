@@ -10,12 +10,12 @@ import {
 import AddSubject from "../components/AddSubject";
 import UpdateSubject from "../components/UpdateSubject";
 import DeleteSubject from "../components/DeleteSubject";
-
+import type { Subject } from "../interfaces/Subject";
 
 
 
 export default function SubjectManager() {
-  const initialSubjects = [
+  const initialSubjects: Subject[] = [
     { id: 1, name: "Lập trình C", status: "active" },
     { id: 2, name: "Lập trình Frontend với ReactJS", status: "inactive" },
     { id: 3, name: "Lập trình Backend với Spring boot", status: "active" },
@@ -32,16 +32,31 @@ export default function SubjectManager() {
   const [page, setPage] = useState(1);
   const [showModal, setShowModal] = useState(false);
   const subjectsPerPage = 8;
-  const [updateSubject, setUpdateSubject] = useState<null>(null);
-  const [deleteSubject, setDeleteSubject] = useState<null>(null);
+  const [updateSubject, setUpdateSubject] = useState<Subject | null>(null);
+  const [deleteSubject, setDeleteSubject] = useState<Subject | null>(null);
+
+  const [filterStatus, setFilterStatus] = useState<"all" | "active" | "inactive">("all");
 
 
 
-  const totalPages = Math.ceil(subjectList.length / subjectsPerPage);
-  const subjects = subjectList.slice(
-    (page - 1) * subjectsPerPage,
-    page * subjectsPerPage
-  );
+
+  // const totalPages = Math.ceil(subjectList.length / subjectsPerPage);
+  // const subjects = subjectList.slice(
+  //   (page - 1) * subjectsPerPage,
+  //   page * subjectsPerPage
+  // );
+  const filteredSubjects =
+  filterStatus === "all"
+    ? subjectList
+    : subjectList.filter((s) => s.status === filterStatus);
+
+const totalPages = Math.ceil(filteredSubjects.length / subjectsPerPage);
+
+const subjects = filteredSubjects.slice(
+  (page - 1) * subjectsPerPage,
+  page * subjectsPerPage
+);
+
 
   return (
     <div className="flex min-h-screen bg-gray-50">
@@ -93,11 +108,19 @@ export default function SubjectManager() {
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-2xl font-semibold">Môn học</h1>
             <div className="flex items-center gap-3">
-              <select className="border rounded-lg px-3 py-2">
-                <option>Lọc theo trạng thái</option>
-                <option value="active">Đang hoạt động</option>
-                <option value="inactive">Ngừng hoạt động</option>
+              <select
+                className="border rounded-lg px-3 py-2"
+                value={filterStatus}
+                onChange={(e) => {
+                setFilterStatus(e.target.value as "all" | "active" | "inactive");
+                  setPage(1); // Reset về trang đầu khi lọc
+                  }}
+                  >
+                  <option value="all">Lọc theo trạng thái</option>
+                  <option value="active">Đang hoạt động</option>
+                  <option value="inactive">Ngừng hoạt động</option>
               </select>
+
               <input
                 type="text"
                 placeholder="Tìm kiếm môn học theo tên..."
@@ -137,7 +160,7 @@ export default function SubjectManager() {
                         </span>
                       )}
                     </td>
-                    <td className="px-6 py-8 flex gap-3">
+                    <td className="px-6 py-6 flex gap-3">
                       <button className="text-red-500 hover:text-red-700" onClick={() => setDeleteSubject(s)}>
                         <FontAwesomeIcon icon={faTrash} />
                       </button>
@@ -213,6 +236,15 @@ export default function SubjectManager() {
     }}
   />
 )}
+
+{subjects.length === 0 && (
+  <tr>
+    <td colSpan={3} className="text-center py-4 text-gray-500">
+      Không có môn học nào phù hợp.
+    </td>
+  </tr>
+)}
+
 
 
         </div>
