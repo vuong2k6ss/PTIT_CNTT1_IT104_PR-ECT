@@ -1,4 +1,6 @@
-import { useState } from "react";
+
+import { useState, useEffect, useMemo } from "react";
+import axios from "axios";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faTrash,
@@ -7,56 +9,109 @@ import {
   faQuestionCircle,
   faCog,
 } from "@fortawesome/free-solid-svg-icons";
+
 import AddSubject from "../components/AddSubject";
 import UpdateSubject from "../components/UpdateSubject";
 import DeleteSubject from "../components/DeleteSubject";
 import type { Subject } from "../interfaces/Subject";
 
-
-
 export default function SubjectManager() {
-  const initialSubjects: Subject[] = [
-    { id: 1, name: "Lập trình C", status: "active" },
-    { id: 2, name: "Lập trình Frontend với ReactJS", status: "inactive" },
-    { id: 3, name: "Lập trình Backend với Spring boot", status: "active" },
-    { id: 4, name: "Lập trình Frontend với VueJS", status: "inactive" },
-    { id: 5, name: "Cấu trúc dữ liệu và giải thuật", status: "inactive" },
-    { id: 6, name: "Phân tích và thiết kế hệ thống", status: "inactive" },
-    { id: 7, name: "Toán cao cấp", status: "active" },
-    { id: 8, name: "Tiếng Anh chuyên ngành", status: "inactive" },
-    { id: 9, name: "Trí tuệ nhân tạo", status: "active" },
-    { id: 10, name: "Khoa học dữ liệu", status: "inactive" },
-  ];
-
-  const [subjectList, setSubjectList] = useState(initialSubjects);
+  // State để lưu danh sách môn học từ server
+  const [subjectList, setSubjectList] = useState<Subject[]>([]);
+  
+  // State cho các chức năng ui
   const [page, setPage] = useState(1);
-  const [showModal, setShowModal] = useState(false);
-  const subjectsPerPage = 8;
-  const [updateSubject, setUpdateSubject] = useState<Subject | null>(null);
-  const [deleteSubject, setDeleteSubject] = useState<Subject | null>(null);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [subjectToUpdate, setSubjectToUpdate] = useState<Subject | null>(null);
+  const [subjectToDelete, setSubjectToDelete] = useState<Subject | null>(null);
 
+  // State cho tìm kiếm, lọc, sắp xếp
   const [filterStatus, setFilterStatus] = useState<"all" | "active" | "inactive">("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc" | "default">("default");
+
+  const subjectsPerPage = 8;
+
+  // Lấy dữ liệu từ server khi component được render lần đầu
+  useEffect(() => {
+    const fetchSubjects = async () => {
+      try {
+        const response = await axios.get("http://localhost:3000/subjects");
+        setSubjectList(response.data);
+      } catch (error) {
+        console.error("Lỗi khi tải danh sách môn học:", error);
+      }
+    };
+    fetchSubjects();
+  }, []);
+
+  // Sử dụng useMemo để tối ưu hóa việc xử lý dữ liệu (lọc, tìm, sắp xếp)
+  const processedSubjects = useMemo(() => {
+    let filtered = [...subjectList];
+    if (filterStatus !== "all") {
+      filtered = filtered.filter((s) => s.status === filterStatus);
+    }
+
+    if (searchQuery) {
+      filtered = filtered.filter((s) =>
+        s.subject_name.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    switch (sortOrder) {
+      case "asc":
+        filtered.sort((a, b) => a.subject_name.localeCompare(b.subject_name));
+        break;
+      case "desc":
+        filtered.sort((a, b) => b.subject_name.localeCompare(a.subject_name));
+        break;
+      default:
+        filtered.sort((a, b) => b.id - a.id);
+        break;
+    }
+    return filtered;
+  }, [subjectList, filterStatus, searchQuery, sortOrder]);
 
 
+  const totalPages = Math.ceil(processedSubjects.length / subjectsPerPage);
+  const currentSubjects = processedSubjects.slice(
+    (page - 1) * subjectsPerPage,
+    page * subjectsPerPage
+  );
 
+  //  API
 
-  // const totalPages = Math.ceil(subjectList.length / subjectsPerPage);
-  // const subjects = subjectList.slice(
-  //   (page - 1) * subjectsPerPage,
-  //   page * subjectsPerPage
-  // );
-  const filteredSubjects =
-  filterStatus === "all"
-    ? subjectList
-    : subjectList.filter((s) => s.status === filterStatus);
+  const handleAddSubject = async (newSubjectData: Omit<Subject, 'id'>) => {
+    try {
+      const response = await axios.post("http://localhost:3000/subjects", newSubjectData);
+      setSubjectList(prev => [...prev, response.data]);
+      setShowAddModal(false);
+    } catch (error) {
+      console.error("Lỗi khi thêm môn học:", error);
+    }
+  };
 
-const totalPages = Math.ceil(filteredSubjects.length / subjectsPerPage);
+  const handleUpdateSubject = async (updatedSubject: Subject) => {
+    try {
+        const response = await axios.put(`http://localhost:3000/subjects/${updatedSubject.id}`, updatedSubject);
+        setSubjectList(prev => 
+            prev.map(s => s.id === updatedSubject.id ? response.data : s)
+        );
+        setSubjectToUpdate(null);
+    } catch (error) {
+        console.error("Lỗi khi cập nhật môn học:", error);
+    }
+  };
 
-const subjects = filteredSubjects.slice(
-  (page - 1) * subjectsPerPage,
-  page * subjectsPerPage
-);
-
+  const handleDeleteSubject = async (id: number) => {
+    try {
+      await axios.delete(`http://localhost:3000/subjects/${id}`);
+      setSubjectList(prev => prev.filter(s => s.id !== id));
+      setSubjectToDelete(null);
+    } catch (error) {
+      console.error("Lỗi khi xóa môn học:", error);
+    }
+  };
 
   return (
     <div className="flex min-h-screen bg-gray-50">
@@ -72,10 +127,7 @@ const subjects = filteredSubjects.slice(
           <a href="#" className="px-4 py-2 hover:bg-gray-100">
             📊 Thống kê
           </a>
-          <a
-            href="/subjectManager"
-            className="px-4 py-2 bg-blue-50 text-blue-600 rounded-r-md"
-          >
+          <a href="/subjectManager" className="px-4 py-2 bg-blue-50 text-blue-600 rounded-r-md">
             📘 Quản lý môn học
           </a>
           <a href="/lessonManager" className="px-4 py-2 hover:bg-gray-100">
@@ -84,7 +136,7 @@ const subjects = filteredSubjects.slice(
         </nav>
       </aside>
 
-      {/* Main */}
+      {/* Main Content */}
       <main className="flex-1">
         {/* Topbar */}
         <header className="flex justify-between items-center bg-white px-6 py-3 border-b shadow-sm">
@@ -92,50 +144,54 @@ const subjects = filteredSubjects.slice(
             <button className="p-2 hover:bg-gray-100 rounded">☰</button>
           </div>
           <div className="flex items-center gap-5 text-gray-600">
-            <FontAwesomeIcon icon={faBell} className="w-5 h-5 cursor-pointer" />
-            <FontAwesomeIcon
-              icon={faQuestionCircle}
-              className="w-5 h-5 cursor-pointer"
-            />
-            <FontAwesomeIcon icon={faCog} className="w-5 h-5 cursor-pointer" />
+            <FontAwesomeIcon icon={faBell} className="w-5 h-5 cursor-pointer hover:text-blue-500" />
+            <FontAwesomeIcon icon={faQuestionCircle} className="w-5 h-5 cursor-pointer hover:text-blue-500" />
+            <FontAwesomeIcon icon={faCog} className="w-5 h-5 cursor-pointer hover:text-blue-500" />
             <img src="" alt="avatar" className="w-8 h-8 rounded-full" />
           </div>
         </header>
 
         {/* Content */}
         <div className="p-6">
-          {/* Header row */}
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-2xl font-semibold">Môn học</h1>
             <div className="flex items-center gap-3">
               <select
                 className="border rounded-lg px-3 py-2"
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value as "asc" | "desc" | "default")}
+              >
+                <option value="default">Sắp xếp</option>
+                <option value="asc">Tên A-Z</option>
+                <option value="desc">Tên Z-A</option>
+              </select>
+
+              <select
+                className="border rounded-lg px-3 py-2"
                 value={filterStatus}
-                onChange={(e) => {
-                setFilterStatus(e.target.value as "all" | "active" | "inactive");
-                  setPage(1); // Reset về trang đầu khi lọc
-                  }}
-                  >
-                  <option value="all">Lọc theo trạng thái</option>
-                  <option value="active">Đang hoạt động</option>
-                  <option value="inactive">Ngừng hoạt động</option>
+                onChange={(e) => { setFilterStatus(e.target.value as any); setPage(1); }}
+              >
+                <option value="all">Lọc theo trạng thái</option>
+                <option value="active">Đang hoạt động</option>
+                <option value="inactive">Ngừng hoạt động</option>
               </select>
 
               <input
                 type="text"
                 placeholder="Tìm kiếm môn học theo tên..."
                 className="px-3 py-2 border rounded-lg w-64 focus:ring focus:ring-blue-300"
+                value={searchQuery}
+                onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
               />
               <button
                 className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600"
-                onClick={() => setShowModal(true)}
+                onClick={() => setShowAddModal(true)}
               >
                 Thêm mới môn học
               </button>
             </div>
           </div>
 
-          {/* Table */}
           <div className="bg-white shadow rounded-lg overflow-hidden">
             <table className="w-full text-left">
               <thead className="bg-gray-50 border-b">
@@ -146,25 +202,21 @@ const subjects = filteredSubjects.slice(
                 </tr>
               </thead>
               <tbody>
-                {subjects.map((s) => (
-                  <tr key={s.id} className="border-b hover:bg-gray-50">
-                    <td className="px-6 py-3">{s.name}</td>
+                {currentSubjects.map((subject) => (
+                  <tr key={subject.id} className="border-b hover:bg-gray-50">
+                    <td className="px-6 py-3">{subject.subject_name}</td>
                     <td className="px-6 py-3">
-                      {s.status === "active" ? (
-                        <span className="px-2 py-1 text-sm bg-green-100 text-green-600 rounded-full">
-                          ● Đang hoạt động
-                        </span>
+                      {subject.status === "active" ? (
+                        <span className="px-2 py-1 text-sm bg-green-100 text-green-600 rounded-full">● Đang hoạt động</span>
                       ) : (
-                        <span className="px-2 py-1 text-sm bg-red-100 text-red-600 rounded-full">
-                          ● Ngừng hoạt động
-                        </span>
+                        <span className="px-2 py-1 text-sm bg-red-100 text-red-600 rounded-full">● Ngừng hoạt động</span>
                       )}
                     </td>
                     <td className="px-6 py-6 flex gap-3">
-                      <button className="text-red-500 hover:text-red-700" onClick={() => setDeleteSubject(s)}>
+                      <button className="text-red-500 hover:text-red-700" onClick={() => setSubjectToDelete(subject)}>
                         <FontAwesomeIcon icon={faTrash} />
                       </button>
-                      <button className="text-yellow-500 hover:text-yellow-700"   onClick={() => setUpdateSubject(s)} >
+                      <button className="text-yellow-500 hover:text-yellow-700" onClick={() => setSubjectToUpdate(subject)}>
                         <FontAwesomeIcon icon={faEdit} />
                       </button>
                     </td>
@@ -174,23 +226,17 @@ const subjects = filteredSubjects.slice(
             </table>
           </div>
 
-          {/* Pagination */}
           <div className="flex justify-center mt-6">
             <nav className="flex items-center space-x-1">
               <button
                 className="px-3 py-1 border rounded hover:bg-gray-100"
                 onClick={() => setPage((p) => Math.max(p - 1, 1))}
-              >
-                ←
-              </button>
+                disabled={page === 1}
+              >←</button>
               {Array.from({ length: totalPages }).map((_, i) => (
                 <button
                   key={i}
-                  className={`px-3 py-1 border rounded ${
-                    page === i + 1
-                      ? "bg-blue-500 text-white"
-                      : "hover:bg-gray-100"
-                  }`}
+                  className={`px-3 py-1 border rounded ${page === i + 1 ? "bg-blue-500 text-white" : "hover:bg-gray-100"}`}
                   onClick={() => setPage(i + 1)}
                 >
                   {i + 1}
@@ -199,54 +245,32 @@ const subjects = filteredSubjects.slice(
               <button
                 className="px-3 py-1 border rounded hover:bg-gray-100"
                 onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
-              >
-                →
-              </button>
+                disabled={page === totalPages}
+              >→</button>
             </nav>
           </div>
 
-          {/* MODAL */}
-          {showModal && (
+          {/* Modal */}
+          {showAddModal && (
             <AddSubject
-              onClose={() => setShowModal(false)}
-              onAdd={(newSubject) =>
-                setSubjectList((prev) => [...prev, newSubject])
-              }
+              onClose={() => setShowAddModal(false)}
+              onAdd={handleAddSubject}
             />
           )}
-
-          {updateSubject && (
+          {subjectToUpdate && (
             <UpdateSubject
-              subject={updateSubject}
-              onClose={() => setUpdateSubject(null)}
-              onUpdate={(updated) => {
-                setSubjectList((prev) =>
-                  prev.map((s) => (s.id === updated.id ? updated : s))
-      );
-    }}
-  />
-)}
-          {deleteSubject && (
-  <DeleteSubject
-    subject={deleteSubject}
-    onClose={() => setDeleteSubject(null)}
-    onConfirm={(id) => {
-      setSubjectList((prev) => prev.filter((s) => s.id !== id));
-      setDeleteSubject(null);
-    }}
-  />
-)}
-
-{subjects.length === 0 && (
-  <tr>
-    <td colSpan={3} className="text-center py-4 text-gray-500">
-      Không có môn học nào phù hợp.
-    </td>
-  </tr>
-)}
-
-
-
+              subject={subjectToUpdate}
+              onClose={() => setSubjectToUpdate(null)}
+              onUpdate={handleUpdateSubject}
+            />
+          )}
+          {subjectToDelete && (
+            <DeleteSubject
+              subject={subjectToDelete}
+              onClose={() => setSubjectToDelete(null)}
+              onConfirm={handleDeleteSubject}
+            />
+          )}
         </div>
       </main>
     </div>

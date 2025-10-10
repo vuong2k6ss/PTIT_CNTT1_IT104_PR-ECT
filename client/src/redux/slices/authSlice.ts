@@ -9,7 +9,7 @@ export interface User {
   password: string;
   first_name: string;
   last_name: string;
-  role: "admin" | "guest"; // bạn có thể thêm nếu cần phân quyền
+  role: "admin" | "guest"; 
 }
 
 interface AuthState {
@@ -24,7 +24,7 @@ const initialState: AuthState = {
   error: null,
 };
 
-// ✅ Đăng nhập từ API json-server
+// Đăng nhập từ API json-server
 export const loginUser = createAsyncThunk(
   "auth/loginUser",
   async (

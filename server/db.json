@@ -8,38 +8,105 @@
       "date_of_birth": "01/06/2006",
       "address": "Hà Đông, Hà Nội",
       "avatar": "",
-      "email": "abc@gmail.com",
+      "email": "abcde@gmail.com",
       "password": "12345678",
       "phone_number": "0123456789",
       "created_at": "02/10/2025"
+    },
+    {
+      "first_name": "Hương",
+      "last_name": "Nguyễn Thái Linh",
+      "email": "huongcute@gmail.com",
+      "password": "12345678",
+      "confirmPassword": "12345678",
+      "agree": true,
+      "role": "guest",
+      "created_at": "9/10/2025",
+      "id": 2
+    },
+    {
+      "first_name": "Vũ",
+      "last_name": "Bùi Minh",
+      "email": "vu123@gmail.com",
+      "password": "12345678",
+      "confirmPassword": "12345678",
+      "agree": true,
+      "role": "guest",
+      "created_at": "9/10/2025",
+      "id": 3
+    },
+    {
+      "first_name": "Vượng",
+      "last_name": "Phùng Văn",
+      "email": "vuong@gmail.com",
+      "password": "12345678",
+      "confirmPassword": "12345678",
+      "agree": true,
+      "role": "guest",
+      "created_at": "9/10/2025",
+      "id": 4
     }
   ],
   "subjects": [
     {
       "id": 1,
-      "jubject_name": "HTML,CSS",
-      "created_at": "02/10/2025"
+      "subject_name": "HTML",
+      "created_at": "02/10/2025",
+      "status": "active"
     },
     {
       "id": 2,
-      "jubject_name": "HTML,CSS",
-      "created_at": "03/10/2025"
+      "subject_name": "CSS",
+      "created_at": "03/10/2025",
+      "status": "active"
     },
     {
       "id": 3,
-      "jubject_name": "JAVAR",
-      "created_at": "04/10/2025"
+      "subject_name": "JAVAR",
+      "created_at": "04/10/2025",
+      "status": "inactive"
     },
     {
       "id": 4,
-      "jubject_name": "TYPESCRIPT",
-      "created_at": "05/10/2025"
+      "subject_name": "TYPESCRIPT",
+      "created_at": "05/10/2025",
+      "status": "active"
+    },
+    {
+      "id": 5,
+      "subject_name": "UNITY",
+      "created_at": "06/10/2025",
+      "status": "inactive"
+    },
+    {
+      "id": 6,
+      "subject_name": "C++",
+      "created_at": "07/10/2025",
+      "status": "inactive"
+    },
+    {
+      "subject_name": "C#",
+      "status": "active",
+      "created_at": "9/10/2025",
+      "id": 7
+    },
+    {
+      "subject_name": "PYTHON",
+      "status": "active",
+      "created_at": "9/10/2025",
+      "id": 8
+    },
+    {
+      "subject_name": "C",
+      "status": "inactive",
+      "created_at": "9/10/2025",
+      "id": 9
     }
   ],
   "lessons": [
     {
       "id": 1,
-      "jubject_id": 1,
+      "subject_id": 1,
       "lesson_name": "Bài 1",
       "time": 60,
       "status": "complete",
@@ -47,7 +114,7 @@
     },
     {
       "id": 2,
-      "jubject_id": 2,
+      "subject_id": 2,
       "lesson_name": "Bài 2",
       "time": 60,
       "status": "complete",
@@ -55,7 +122,7 @@
     },
     {
       "id": 3,
-      "jubject_id": 3,
+      "subject_id": 3,
       "lesson_name": "Bài 3",
       "time": 60,
       "status": "complete",
@@ -63,7 +130,7 @@
     },
     {
       "id": 4,
-      "jubject_id": 4,
+      "subject_id": 4,
       "lesson_name": "Bài 4",
       "time": 60,
       "status": "complete",
@@ -71,7 +138,7 @@
     },
     {
       "id": 5,
-      "jubject_id": 5,
+      "subject_id": 5,
       "lesson_name": "Bài 5",
       "time": 60,
       "status": "complete",

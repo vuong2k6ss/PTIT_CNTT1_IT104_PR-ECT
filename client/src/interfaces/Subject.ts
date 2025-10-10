@@ -1,6 +1,7 @@
 
 export interface Subject {
   id: number;
-  name: string;
+  subject_name: string; 
   status: "active" | "inactive";
+  created_at: string;
 }
