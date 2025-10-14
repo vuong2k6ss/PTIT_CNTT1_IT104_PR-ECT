@@ -116,7 +116,7 @@ export default function SubjectManager() {
           <div className="p-4 flex items-center gap-3">
             <FontAwesomeIcon icon={faBook} className="w-8 h-8 text-blue-600" />
             <div>
-              <div className="text-lg font-bold text-green-600">
+              <div className="text-lg font-bold text-gray-800">
                 <a href="/home">Study Tracker</a>
               </div>
               <div className="text-sm text-gray-500">
