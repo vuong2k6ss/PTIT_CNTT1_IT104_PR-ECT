@@ -21,7 +21,6 @@ export default function DeleteSubject({
 
         <p className="text-gray-700 mb-6">
           Bạn có chắc chắn muốn xóa môn học{" "}
-          {/* cập nhật lại thuộc tính subject_name */}
           <span className="font-semibold">{subject.subject_name}</span> khỏi hệ thống
           không?
         </p>

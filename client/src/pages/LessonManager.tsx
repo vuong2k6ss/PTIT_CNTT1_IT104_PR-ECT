@@ -4,7 +4,6 @@ import axios from "axios";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash, faEdit, faBell, faQuestionCircle, faCog, faBook, faSearch } from "@fortawesome/free-solid-svg-icons";
 
-// Import các components và interfaces cần thiết
 import AddLesson from "../components/AddLesson";
 import UpdateLesson from "../components/UpdateLesson";
 import DeleteLesson from "../components/DeleteLesson";
@@ -24,7 +23,7 @@ export default function LessonManager() {
   const [filterSubjectId, setFilterSubjectId] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   
-  // State quản lý modals và thông báo
+
   const [showAddModal, setShowAddModal] = useState(false);
   const [lessonToUpdate, setLessonToUpdate] = useState<DisplayLesson | null>(null);
   const [lessonToDelete, setLessonToDelete] = useState<DisplayLesson | null>(null);
@@ -81,7 +80,7 @@ export default function LessonManager() {
     );
   };
 
-  // --- API Handlers ---
+
   const handleAddLesson = async (newLessonData: Omit<Lesson, 'id'>) => {
     try {
         const response = await axios.post("http://localhost:3000/lessons", newLessonData);
@@ -211,7 +210,6 @@ export default function LessonManager() {
         </main>
       </div>
 
-      {/* Modals & Notifications */}
       {toast && <ModalNotification title={toast.title} message={toast.message} onClose={() => setToast(null)} />}
       {showAddModal && <AddLesson subjects={subjects} onClose={() => setShowAddModal(false)} onAdd={handleAddLesson} allLessons={allLessons}/>}
       {lessonToUpdate && <UpdateLesson lesson={lessonToUpdate} subjects={subjects} onClose={() => setLessonToUpdate(null)} onUpdate={handleUpdateLesson} />}

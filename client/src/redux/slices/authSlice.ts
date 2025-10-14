@@ -24,7 +24,7 @@ const initialState: AuthState = {
   error: null,
 };
 
-// Đăng nhập từ API json-server
+// dăng nhập từ API json-server
 export const loginUser = createAsyncThunk(
   "auth/loginUser",
   async (
@@ -50,7 +50,7 @@ export const loginUser = createAsyncThunk(
   }
 );
 
-// ✅ Đăng ký tài khoản
+// dăng ký tài khoản
 export const registerUser = createAsyncThunk(
   "auth/registerUser",
   async (newUser: Omit<User, "id">, { rejectWithValue }) => {

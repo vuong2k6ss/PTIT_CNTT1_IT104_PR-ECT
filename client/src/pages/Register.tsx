@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import ModalNotification from "../components/ModalNotification"; // 1. Import component mới
+import ModalNotification from "../components/ModalNotification"; 
 
 export default function Register() {
   const [form, setForm] = useState({
@@ -18,7 +18,6 @@ export default function Register() {
   const [error, setError] = useState("");
   const navigate = useNavigate();
   
-  // 2. Thêm state để quản lý thông báo
   const [toast, setToast] = useState<{ title: string; message: string } | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -28,7 +27,6 @@ export default function Register() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Validate
     if (!form.first_name || !form.last_name) return setError("Họ và tên không được để trống.");
     if (!form.email) return setError("Email không được để trống.");
     if (!form.email.endsWith("@gmail.com")) return setError("Email phải đúng định dạng @gmail.com");
@@ -38,7 +36,6 @@ export default function Register() {
     if (form.password !== form.confirmPassword) return setError("Mật khẩu không trùng khớp.");
     if (!form.agree) return setError("Bạn cần đồng ý với điều khoản.");
 
-    // Gửi API
     try {
       await axios.post("http://localhost:3000/users", {
         ...form,
@@ -46,10 +43,7 @@ export default function Register() {
         created_at: new Date().toLocaleDateString("vi-VN"),
       });
 
-      // 3. Xóa alert() và thay bằng logic hiển thị toast
       setToast({ title: "Thành công!", message: "Đăng ký tài khoản thành công." });
-      
-      // 4. Đợi 1.5 giây rồi mới chuyển trang
       setTimeout(() => {
         navigate("/login");
       }, 500);
@@ -60,7 +54,6 @@ export default function Register() {
   };
 
   return (
-    // 5. Bọc toàn bộ JSX trong một Fragment (<>)
     <>
       <div className="flex justify-center items-center min-h-screen bg-gray-100">
         <form onSubmit={handleSubmit} className="w-full max-w-xl space-y-4 p-8 bg-white shadow-md rounded-lg">
@@ -119,7 +112,6 @@ export default function Register() {
         </form>
       </div>
 
-      {/* 6. Hiển thị ModalNotification khi state `toast` có giá trị */}
       {toast && (
         <ModalNotification
           title={toast.title}

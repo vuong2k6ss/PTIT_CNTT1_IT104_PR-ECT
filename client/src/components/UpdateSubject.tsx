@@ -9,7 +9,6 @@ type Props = {
 };
 
 export default function UpdateSubject({ subject, onClose, onUpdate }: Props) {
-  //cập nhật lại state để dùng 'subject_name'
   const [name, setName] = useState(subject.subject_name);
   const [status, setStatus] = useState<"active" | "inactive">(subject.status);
 

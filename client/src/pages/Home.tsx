@@ -12,7 +12,7 @@ import {
   faSearch,
   faSignOutAlt,
   faInfoCircle,
-  faCheckCircle, // Icon cho bài học
+  faCheckCircle, 
 } from "@fortawesome/free-solid-svg-icons";
 import {
   faFacebook,
@@ -23,7 +23,7 @@ import {
 import ModalNotification from "../components/ModalNotification";
 import ConfirmationModal from "../components/ConfirmationModal";
 
-// --- BẮT ĐẦU THAY ĐỔI: Cập nhật Interfaces ---
+
 interface Lesson {
   id: number;
   subject_id: number;
@@ -37,14 +37,12 @@ interface SubjectWithLessons {
   created_at: string;
   lessons: Lesson[];
 }
-// --- KẾT THÚC THAY ĐỔI ---
+
 
 export default function Home() {
-  // --- BẮT ĐẦU THAY ĐỔI: Cập nhật states ---
   const [courses, setCourses] = useState<SubjectWithLessons[]>([]);
   const [query, setQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<"all" | "completed" | "incomplete">("all");
-  // --- KẾT THÚC THAY ĐỔI ---
   
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
@@ -54,7 +52,6 @@ export default function Home() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
-  // --- BẮT ĐẦU THAY ĐỔI: Lấy và kết hợp cả Môn học và Bài học ---
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -66,7 +63,7 @@ export default function Home() {
         const subjectsData: SubjectWithLessons[] = subjectsRes.data;
         const lessonsData: Lesson[] = lessonsRes.data;
 
-        // Gộp bài học vào từng môn học tương ứng
+        // gộp bài học vào từng môn học tương ứng
         const combinedData = subjectsData.map(subject => ({
           ...subject,
           lessons: lessonsData.filter(lesson => lesson.subject_id === subject.id) || [],
@@ -79,7 +76,6 @@ export default function Home() {
     };
     fetchData();
   }, []);
-  // --- KẾT THÚC THAY ĐỔI ---
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -108,28 +104,25 @@ export default function Home() {
     }, 1500);
   };
 
-  // --- BẮT ĐẦU THAY ĐỔI: Cập nhật logic lọc và tìm kiếm ---
   const filteredCourses = courses
     .filter(course => {
-      // Lọc theo trạng thái hoàn thành
+      // lọc theo trạng thái hoàn thành
       if (activeFilter === 'completed') {
         return course.lessons.length > 0 && course.lessons.every(l => l.status === 'complete');
       }
       if (activeFilter === 'incomplete') {
         return course.lessons.length === 0 || course.lessons.some(l => l.status !== 'complete');
       }
-      return true; // 'all'
+      return true;
     })
     .filter(course =>
-      // Lọc theo tên tìm kiếm
+      // lọc theo tên tìm kiếm
       course.subject_name.toLowerCase().includes(query.toLowerCase())
     );
-  // --- KẾT THÚC THAY ĐỔI ---
 
   return (
     <>
       <div className="min-h-screen flex flex-col bg-white text-gray-800">
-        {/* Header - Sửa lại theo Figma */}
         <header className="bg-white border-b sticky top-0 z-10">
           <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
             <div className="relative w-full max-w-xs">
@@ -158,10 +151,8 @@ export default function Home() {
           </div>
         </header>
 
-        {/* Main Content - Sửa lại theo Figma */}
         <main className="flex-1 bg-gray-50">
           <div className="max-w-7xl mx-auto px-6 py-8">
-            {/* Thêm mới: Filter Tabs */}
             <div className="flex border-b mb-6">
                 <button onClick={() => setActiveFilter('all')} className={`px-4 py-2 text-sm font-semibold ${activeFilter === 'all' ? 'border-b-2 border-blue-600 text-blue-600' : 'text-gray-500'}`}>Tất cả môn học</button>
                 <button onClick={() => setActiveFilter('completed')} className={`px-4 py-2 text-sm font-semibold ${activeFilter === 'completed' ? 'border-b-2 border-blue-600 text-blue-600' : 'text-gray-500'}`}>Đã hoàn thành</button>
@@ -175,7 +166,7 @@ export default function Home() {
                     <h2 className="font-semibold text-lg mb-4 text-gray-900">{course.subject_name}</h2>
                     {course.lessons.length > 0 ? (
                         <ul className="space-y-3 text-sm text-gray-600 mb-4 flex-1">
-                            {course.lessons.slice(0, 5).map(lesson => ( // Chỉ hiển thị tối đa 5 bài
+                            {course.lessons.slice(0, 5).map(lesson => ( // chỉ hiển thị tối đa 5 bài
                                 <li key={lesson.id} className="flex items-center gap-2">
                                     <FontAwesomeIcon icon={faCheckCircle} className="text-gray-500" />
                                     <span>{lesson.lesson_name}</span>
@@ -202,7 +193,6 @@ export default function Home() {
           </div>
         </main>
 
-        {/* Footer - Sửa lại theo Figma */}
         <footer className="bg-black text-gray-400 text-sm">
           <div className="max-w-7xl mx-auto px-6 py-12">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
@@ -239,7 +229,6 @@ export default function Home() {
         </footer>
       </div>
 
-      {/* Modals & Notifications */}
       {showLogoutConfirm && ( <ConfirmationModal title="Xác nhận Đăng xuất" message="Bạn có chắc chắn muốn kết thúc phiên làm việc này không?" confirmText="Đăng xuất" onConfirm={confirmLogout} onClose={() => setShowLogoutConfirm(false)} /> )}
       {toast && ( <ModalNotification title={toast.title} message={toast.message} onClose={() => setToast(null)} /> )}
     </>

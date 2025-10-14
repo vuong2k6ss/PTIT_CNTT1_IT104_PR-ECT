@@ -17,14 +17,12 @@ import type { Subject } from "../interfaces/Subject";
 import ModalNotification from "../components/ModalNotification";
 
 export default function SubjectManager() {
-  // States cho dữ liệu và giao diện
   const [subjectList, setSubjectList] = useState<Subject[]>([]);
   const [page, setPage] = useState(1);
   const [showAddModal, setShowAddModal] = useState(false);
   const [subjectToUpdate, setSubjectToUpdate] = useState<Subject | null>(null);
   const [subjectToDelete, setSubjectToDelete] = useState<Subject | null>(null);
 
-  // States cho tìm kiếm, lọc, sắp xếp
   const [filterStatus, setFilterStatus] = useState<"all" | "active" | "inactive">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc" | "default">("default");
@@ -33,7 +31,6 @@ export default function SubjectManager() {
 
   const subjectsPerPage = 8;
 
-  // Lấy dữ liệu từ server khi component được render lần đầu
   useEffect(() => {
     const fetchSubjects = async () => {
       try {
@@ -46,7 +43,7 @@ export default function SubjectManager() {
     fetchSubjects();
   }, []);
 
-  // Sử dụng useMemo để tối ưu hóa việc xử lý dữ liệu (lọc, tìm, sắp xếp)
+  // Sử dụng useMemo để tối ưu hóa việc xử lý dữ liệu lọc, tìm, sắp xếp
   const processedSubjects = useMemo(() => {
     let filtered = [...subjectList];
     if (filterStatus !== "all") {
@@ -77,7 +74,6 @@ export default function SubjectManager() {
     page * subjectsPerPage
   );
 
-  // --- API Handlers ---
   const handleAddSubject = async (newSubjectData: Omit<Subject, 'id'>) => {
     try {
       const response = await axios.post("http://localhost:3000/subjects", newSubjectData);

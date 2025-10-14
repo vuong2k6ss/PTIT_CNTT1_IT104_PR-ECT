@@ -15,7 +15,7 @@ export default function UpdateLesson({ lesson, subjects, onClose, onUpdate }: Pr
   const [time, setTime] = useState<number>(lesson.time);
   const [error, setError] = useState("");
 
-  // Cập nhật state nội bộ nếu prop `lesson` thay đổi
+  // cập nhật state nội bộ nếu prop lesson thay đổi
   useEffect(() => {
     setLessonName(lesson.lesson_name);
     setSubjectId(lesson.subject_id.toString());

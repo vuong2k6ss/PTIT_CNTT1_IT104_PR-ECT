@@ -14,7 +14,6 @@ export default function Login() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
-  // 2. Thêm state để quản lý thông báo
   const [toast, setToast] = useState<{ title: string; message: string } | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -31,7 +30,7 @@ export default function Login() {
 
     setIsLoading(true);
     setError(""); 
-    setToast(null); // Xóa thông báo cũ khi submit
+    setToast(null); 
 
     try {
       const res = await axios.get("http://localhost:3000/users");
@@ -43,10 +42,8 @@ export default function Login() {
         const role = user.id === 1 ? "admin" : "guest";
         dispatch(login({ ...user, role }));
         
-        // 3. Xóa alert() và thay bằng logic hiển thị toast
         setToast({ title: "Thành công!", message: "Đăng nhập thành công." });
 
-        // 4. Đợi 1.5 giây rồi mới chuyển trang
         setTimeout(() => {
           navigate(role === "admin" ? "/subjectManager" : "/home");
         }, 500);
@@ -62,7 +59,6 @@ export default function Login() {
   };
 
   return (
-    // 5. Bọc toàn bộ JSX trong một Fragment (<>)
     <>
       <div className="flex justify-center items-center min-h-screen bg-gray-100">
         <form onSubmit={handleSubmit} className="w-full max-w-lg space-y-4 p-8 bg-white shadow-md rounded-lg">
@@ -130,7 +126,6 @@ export default function Login() {
         </form>
       </div>
 
-      {/* 6. Hiển thị ModalNotification khi state `toast` có giá trị */}
       {toast && (
         <ModalNotification
           title={toast.title}

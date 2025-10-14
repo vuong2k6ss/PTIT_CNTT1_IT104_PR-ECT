@@ -14,7 +14,6 @@ export default function ModalNotification({ title, message, onClose }: Props) {
       onClose();
     }, 1000); 
 
-    // Dọn dẹp timer khi component bị unmount
     return () => clearTimeout(timer);
   }, [onClose]);
 

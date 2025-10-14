@@ -19,7 +19,6 @@ export default function AddLesson({ subjects, allLessons, onClose, onAdd }: Prop
   const [timeError, setTimeError] = useState("");
 
   const validate = (): boolean => {
-    // LOG: Bắt đầu quá trình kiểm tra
     console.log("--- Bắt đầu Validate ---");
     
     const newErrors = { name: "", subject: "", time: "" };
@@ -53,12 +52,12 @@ export default function AddLesson({ subjects, allLessons, onClose, onAdd }: Prop
       console.log("Lỗi: Thời gian không hợp lệ");
     }
 
-    // Cập nhật tất cả các state lỗi
+    // cập nhật tất cả các state lỗi
     setNameError(newErrors.name);
     setSubjectError(newErrors.subject);
     setTimeError(newErrors.time);
 
-    // LOG: In ra kết quả kiểm tra
+    //in ra kết quả kiểm tra
     console.log("Đối tượng lỗi được tạo:", newErrors);
     console.log("Kết quả Validate (isValid):", isValid);
     console.log("--- Kết thúc Validate ---");
@@ -95,7 +94,6 @@ export default function AddLesson({ subjects, allLessons, onClose, onAdd }: Prop
           <button type="button" onClick={onClose} className="text-2xl text-gray-500 hover:text-gray-800">&times;</button>
         </div>
 
-        {/* Tên bài học */}
         <div className="mb-4">
           <label className="block font-medium mb-1">Tên bài học</label>
           <input
@@ -108,7 +106,6 @@ export default function AddLesson({ subjects, allLessons, onClose, onAdd }: Prop
           {nameError && <p className="text-red-500 text-sm mt-1">{nameError}</p>}
         </div>
         
-        {/* Loại môn học */}
         <div className="mb-4">
           <label className="block font-medium mb-1">Loại môn học</label>
           <select
@@ -124,7 +121,6 @@ export default function AddLesson({ subjects, allLessons, onClose, onAdd }: Prop
           {subjectError && <p className="text-red-500 text-sm mt-1">{subjectError}</p>}
         </div>
 
-        {/* Thời gian học */}
         <div className="mb-6">
           <label className="block font-medium mb-1">Thời gian học (phút)</label>
           <input
